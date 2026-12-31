@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DisparAI — Portal de Ativação Rápida</title>
+    <script src="https://cdn.jsdelivr.net/npm/terser/dist/bundle.min.js"></script>
+    <style>
+        :root {
+            --bg-base: #0e1015;
+            --bg-surface: #161922;
+            --bg-card: #1d222e;
+            --bg-card-hover: #242a38;
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --border-strong: rgba(255, 255, 255, 0.16);
+            --text-primary: #f3f5fb;
+            --text-secondary: #9ca4b8;
+            --text-muted: #6d758a;
+            --accent: #6ea8fe;
+            --accent-purple: #c084fc;
+            --success: #4ade80;
+            --warning: #fbbf24;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            background:
+                radial-gradient(circle at 50% -10%, rgba(110, 168, 254, 0.16), transparent 52%),
+                radial-gradient(circle at 85% 90%, rgba(192, 132, 252, 0.1), transparent 45%),
+                var(--bg-base);
+            color: var(--text-primary);
+            font-family: "Inter", "Google Sans", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 24px 20px 36px;
+            line-height: 1.5;
+        }
+
+        .top-guide-bar {
+            width: 100%;
+            max-width: 780px;
+            background: rgba(110, 168, 254, 0.09);
+            border: 1px dashed rgba(110, 168, 254, 0.38);
+            border-radius: 14px;
+            padding: 10px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-size: 13px;
+            color: var(--accent);
+            font-weight: 500;
+            margin-bottom: 32px;
+            transition: all 0.3s ease;
+        }
+
+        .top-guide-bar.highlight-pulse {
+            background: rgba(251, 191, 36, 0.16);
+            border-color: var(--warning);
+            color: var(--warning);
+            transform: scale(1.02);
+            box-shadow: 0 0 28px rgba(251, 191, 36, 0.2);
+        }
+
+        @keyframes bounceUp {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-4px); }
+        }
+
+        .arrow-up {
+            animation: bounceUp 1.6s infinite ease-in-out;
+            display: inline-flex;
+        }
+
+        .main-card {
+            width: 100%;
+            max-width: 780px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 24px;
+            padding: 40px 36px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .brand-icon {
+            width: 58px;
+            height: 58px;
+            border-radius: 18px;
+            background: linear-gradient(135deg, rgba(110, 168, 254, 0.2), rgba(192, 132, 252, 0.2));
+            border: 1px solid rgba(110, 168, 254, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent);
+            margin-bottom: 18px;
+        }
+
+        h1 {
+            font-size: 36px;
+            font-weight: 700;
+            letter-spacing: -0.6px;
+            background: linear-gradient(90deg, #8bb9fe, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 15.5px;
+            color: var(--text-secondary);
+            max-width: 540px;
+            margin-bottom: 30px;
+        }
+
+        .activation-zone {
+            width: 100%;
+            background: var(--bg-card);
+            border: 1px solid var(--border-strong);
+            border-radius: 18px;
+            padding: 28px 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 28px;
+            position: relative;
+        }
+
+        .drag-instruction {
+            font-size: 14px;
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        .bookmarklet-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 16px 34px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #6ea8fe, #9b8afb);
+            color: #0b0e14;
+            font-size: 16px;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: grab;
+            box-shadow: 0 10px 28px rgba(110, 168, 254, 0.28);
+            transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+            user-select: none;
+        }
+
+        .bookmarklet-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 34px rgba(110, 168, 254, 0.38);
+            filter: brightness(1.05);
+        }
+
+        .bookmarklet-button:active {
+            cursor: grabbing;
+            transform: scale(0.98);
+        }
+
+        .helper-alert {
+            display: none;
+            margin-top: 4px;
+            padding: 12px 16px;
+            border-radius: 10px;
+            background: rgba(251, 191, 36, 0.12);
+            border: 1px solid rgba(251, 191, 36, 0.35);
+            color: #fde68a;
+            font-size: 13px;
+            max-width: 520px;
+            line-height: 1.45;
+        }
+
+        .shortcut-tip {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .kbd {
+            display: inline-block;
+            padding: 2px 7px;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-primary);
+            background: var(--bg-base);
+            border: 1px solid var(--border-strong);
+            border-radius: 6px;
+            margin: 0 2px;
+        }
+
+        .steps-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            width: 100%;
+            text-align: left;
+            margin-bottom: 24px;
+        }
+
+        @media (max-width: 680px) {
+            .steps-grid {
+                grid-template-columns: 1fr;
+            }
+            .main-card {
+                padding: 28px 20px;
+            }
+        }
+
+        .step-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .step-num {
+            width: 26px;
+            height: 26px;
+            border-radius: 8px;
+            background: rgba(110, 168, 254, 0.15);
+            color: var(--accent);
+            font-size: 12.5px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .step-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .step-desc {
+            font-size: 12.5px;
+            color: var(--text-secondary);
+            line-height: 1.45;
+        }
+
+        .manual-details {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 12px 16px;
+            text-align: left;
+        }
+
+        .manual-details summary {
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            cursor: pointer;
+            list-style: none;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .manual-details summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .manual-details summary:hover {
+            color: var(--text-primary);
+        }
+
+        .manual-body {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border-subtle);
+            font-size: 12.5px;
+            color: var(--text-secondary);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .btn-copy-code {
+            align-self: flex-start;
+            background: var(--bg-card);
+            border: 1px solid var(--border-strong);
+            color: var(--text-primary);
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .btn-copy-code:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .footer-note {
+            margin-top: 28px;
+            font-size: 12.5px;
+            color: var(--text-muted);
+            text-align: center;
+            max-width: 640px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="top-bar-hint" class="top-guide-bar">
+        <span class="arrow-up">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg>
+        </span>
+        <span>Solte o botão <strong>DisparAI</strong> na sua Barra de Favoritos logo acima desta página</span>
+    </div>
+
+    <main class="main-card">
+        <div class="brand-icon">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"></path><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+        </div>
+
+        <h1>DisparAI</h1>
+        <p class="subtitle">
+            Adicione o atalho à barra do seu navegador em um único gesto e utilize a ferramenta diretamente no WhatsApp Web, sem instalar arquivos ou alterar configurações.
+        </p>
+
+        <section class="activation-zone">
+            <p class="drag-instruction">Clique, segure e arraste o botão abaixo até a Barra de Favoritos:</p>
+
+            <a id="bookmarklet-link" class="bookmarklet-button" href="javascript:void(0);" title="Arraste para a Barra de Favoritos">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"></path><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                <span>DisparAI</span>
+            </a>
+
+            <div id="click-helper" class="helper-alert">
+                <strong>Quase lá!</strong> Em vez de apenas clicar aqui, <strong>clique, segure e arraste</strong> este botão até a sua Barra de Favoritos no topo do Google Chrome. Depois, basta clicar nele quando estiver no WhatsApp Web.
+            </div>
+
+            <p class="shortcut-tip">
+                A Barra de Favoritos não está visível no topo? Pressione <span class="kbd">Ctrl</span> + <span class="kbd">Shift</span> + <span class="kbd">B</span> para exibi-la.
+            </p>
+        </section>
+
+        <section class="steps-grid">
+            <div class="step-box">
+                <div class="step-num">1</div>
+                <div class="step-title">Arraste para os Favoritos</div>
+                <div class="step-desc">Segure o botão <strong>DisparAI</strong> acima e solte-o na barra superior do seu Google Chrome. Você só faz isso uma única vez.</div>
+            </div>
+            <div class="step-box">
+                <div class="step-num">2</div>
+                <div class="step-title">Abra o WhatsApp Web</div>
+                <div class="step-desc">Acesse <a href="https://web.whatsapp.com" target="_blank" rel="noopener" style="color:var(--accent); text-decoration:none; font-weight:600;">web.whatsapp.com</a> normalmente na aba do seu navegador.</div>
+            </div>
+            <div class="step-box">
+                <div class="step-num">3</div>
+                <div class="step-title">Clique para Utilizar</div>
+                <div class="step-desc">Clique no favorito <strong>DisparAI</strong> salvo no topo do navegador e o painel abrirá imediatamente na tela.</div>
+            </div>
+        </section>
+
+        <details class="manual-details">
+            <summary>
+                <span>Prefere salvar sem arrastar o mouse? Veja a opção alternativa</span>
+                <span>+</span>
+            </summary>
+            <div class="manual-body">
+                <div>
+                    1. Clique no botão abaixo para copiar o endereço do atalho.<br>
+                    2. Clique com o <strong>botão direito</strong> na Barra de Favoritos do Chrome e escolha <strong>Adicionar página...</strong><br>
+                    3. Em <em>Nome</em> digite <strong>DisparAI</strong>, em <em>URL</em> cole o conteúdo copiado e clique em <strong>Salvar</strong>.
+                </div>
+                <button type="button" id="btn-copy-manual" class="btn-copy-code">Copiar atalho para Favorito</button>
+            </div>
+        </details>
+    </main>
+
+    <footer class="footer-note">
+        Disparador desenvolvido por Maikon Nattan, utilizando ferramentas de IA homologadas pelo Grupo Boticário.
+    </footer>
+
+    <script>
+        (function() {
+            const btnLink = document.getElementById('bookmarklet-link');
+            const clickHelper = document.getElementById('click-helper');
+            const topBarHint = document.getElementById('top-bar-hint');
+            const btnCopyManual = document.getElementById('btn-copy-manual');
+
+            let generatedBookmarklet = '';
+
+            btnLink.addEventListener('click', function(e) {
+                e.preventDefault();
+                clickHelper.style.display = 'block';
+                topBarHint.classList.add('highlight-pulse');
+                setTimeout(() => {
+                    topBarHint.classList.remove('highlight-pulse');
+                }, 2200);
+            });
+
+            btnCopyManual.addEventListener('click', async function() {
+                if (!generatedBookmarklet) return;
+                try {
+                    await navigator.clipboard.writeText(generatedBookmarklet);
+                    btnCopyManual.textContent = 'Atalho copiado com sucesso!';
+                    setTimeout(() => {
+                        btnCopyManual.textContent = 'Copiar atalho para Favorito';
+                    }, 2500);
+                } catch (err) {
+                    alert('Não foi possível copiar automaticamente. Utilize a opção de arrastar o botão principal para a Barra de Favoritos.');
+                }
+            });
+
+            async function inicializarPortal() {
+                try {
+                    const resposta = await fetch('./disparai_pro.js?v=' + Date.now());
+                    if (!resposta.ok) return;
+                    const codigoBase = await resposta.text();
+
+                    const codigoComProtecao =
+                        '(function(){' +
+                            'if(location.hostname!=="web.whatsapp.com"){' +
+                                'if(confirm("O DisparAI funciona dentro do WhatsApp Web.\\n\\nDeseja abrir o WhatsApp Web agora? Assim que a página carregar, clique novamente neste favorito para abrir o painel.")){' +
+                                    'window.open("https://web.whatsapp.com/","_blank");' +
+                                '}' +
+                                'return;' +
+                            '}' +
+                            'var p=document.getElementById("sistema-disparai-pro");' +
+                            'var f=document.getElementById("sistema-disparai-pro-fab");' +
+                            'if(p){' +
+                                'if(f&&f.style.display!=="none"){f.click();}' +
+                                'return;' +
+                            '}' +
+                            codigoBase +
+                        '})();';
+
+                    let codigoFinal = codigoComProtecao;
+
+                    if (window.Terser && typeof window.Terser.minify === 'function') {
+                        try {
+                            const compactado = await window.Terser.minify(codigoComProtecao, {
+                                compress: { passes: 1 },
+                                mangle: true
+                            });
+                            if (compactado && compactado.code) {
+                                codigoFinal = compactado.code;
+                            }
+                        } catch (erroMinify) {}
+                    }
+
+                    generatedBookmarklet = 'javascript:' + encodeURIComponent(codigoFinal + ';void 0;');
+                    btnLink.setAttribute('href', generatedBookmarklet);
+                } catch (erro) {}
+            }
+
+            inicializarPortal();
+        })();
+    </script>
+</body>
+</html>
